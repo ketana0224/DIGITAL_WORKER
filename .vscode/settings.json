@@ -1,4 +1,7 @@
 {
+    "chat.agentFilesLocations": {
+        ".github/agents": true
+    },
     "chat.agentSkillsLocations": {
         ".agents/skills": true,
         ".github/skills": true,

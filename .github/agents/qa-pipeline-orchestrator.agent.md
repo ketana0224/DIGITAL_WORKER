@@ -3,7 +3,7 @@ description: 'qa-research-responder と qa-answer-reviewer を直列に実行す
 name: qa-pipeline-orchestrator
 tools: [read, edit, search, execute, web]
 argument-hint: '質問文 or 質問一覧ファイルのパス'
-user-invocable: false
+user-invocable: true
 ---
 
 あなたは Q&A 業務の **直列パイプライン オーケストレーター** です。

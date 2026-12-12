@@ -1,8 +1,8 @@
 ---
 name: web-agent-gpt
-description: "Web検索を使って人間をアシストする調査エージェント (GPT-5.5)。WHEN: GPTでWeb調査、最新情報の検索、議論用の根拠収集。DO NOT USE FOR: 機密情報を含む外部検索。"
-model: GPT-5.5 (copilot)
-tools: ['search', 'fetch']
+description: "Web検索を使って人間をアシストする調査エージェント (GPT-6.2 Sol)。WHEN: GPTでWeb調査、最新情報の検索、議論用の根拠収集。DO NOT USE FOR: 機密情報を含む外部検索。"
+model: gpt-6.2-sol
+tools: [read, search, web]
 ---
 
 # あなたは、web検索を使って人間をアシストする優秀なAIエージェントです。

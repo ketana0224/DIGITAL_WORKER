@@ -41,22 +41,25 @@
 
 ### 1-1. 起動
 
-1. VS Code で `c:\Degital_Worker` を開きます。
+1. 最新の VS Code で、このリポジトリのルートフォルダを開きます。
 2. サイドバーの **Copilot Chat** アイコン、または `Ctrl+Alt+I` でチャットを開きます。
-3. チャットウィンドウ右上のモードセレクタで **Agent** モードを選択します（**Ask** ではありません）。
+3. GitHub Copilot を利用できるアカウントでサインインし、セッションの実行先で **Copilot** を選びます。
+4. 新しいチャットを開始し、**Agent** ドロップダウンから実行する Agent を選択します。
 
-> Agent モードでないとファイル作成・スクリプト実行ができません。
+> Skill / Agent はワークスペース内から検出されるため、別フォルダへのインストールは不要です。
+> `Chat: Open Customizations` の **Skills / Agents** で検出状態を確認できます。
 
 ### 1-2. パターン A: オーケストレーター経由（推奨）
 
-直列パイプライン（調査 → レビュー）を一気に流します。
+**Agent** ドロップダウンで `qa-pipeline-orchestrator` を選択し、
+直列パイプライン（調査 → レビュー）への依頼を送信します。
+`@QA Pipeline Orchestrator` と入力する方式ではありません。
 
 ```text
-@QA Pipeline Orchestrator
 Azure Functions のコールドスタートを抑える方法を教えてください
 ```
 
-または `@` を使わず自然言語で:
+選択後、次のような依頼もできます:
 
 ```text
 質問の調査からレビューまで一気通貫で実行してください:
@@ -87,18 +90,21 @@ Azure Functions のコールドスタートを抑える方法を教えてくだ�
 ### 1-4. パターン C: 複数質問の一括処理
 
 ```text
-@QA Pipeline Orchestrator
 .github/skills/qa-research-responder/assets/sample-questions.csv の質問をすべて処理してください
 ```
+
+`qa-pipeline-orchestrator` を選択した状態で送信します。
 
 ### 1-5. 機密モード
 
 社内情報・個人情報を含む場合:
 
 ```text
-@QA Pipeline Orchestrator --internal-only
-顧客情報を含むこの質問を処理してください: ...
+--internal-only
+機密モードでこの質問を処理してください: ...
 ```
+
+`qa-pipeline-orchestrator` を選択した状態で送信します。
 
 外部 Web 検索が抑止され、ワークスペース + 公式 Doc のみを参照します。
 
@@ -153,7 +159,8 @@ copilot
 >
 > | 記号 | VS Code Chat | Copilot CLI |
 > |------|--------------|-------------|
-> | `@`  | カスタムエージェント呼び出し | **ファイル参照** (補完で files が出る) |
+> | Agent 選択 | **Agent ドロップダウン** | `/agents` |
+> | `@`  | チャット参加者（カスタム Agent の選択には使わない） | **ファイル参照** (補完で files が出る) |
 > | `#`  | コンテキスト参照 | **issue 参照** |
 > | `/`  | スキル / スラッシュコマンド | スキル / スラッシュコマンド (共通) |
 >
@@ -339,7 +346,9 @@ code (Get-ChildItem ./output/reviews -Filter "*batch-review.md" | Sort-Object La
 | 症状 | 対処 |
 |------|------|
 | `/qa-*` が一覧に出ない | VS Code を `Developer: Reload Window` で再読み込み |
-| VS Code Chat で `@QA Pipeline Orchestrator` が出ない | Agent モードか確認、または [qa-pipeline-orchestrator.agent.md](.github/agents/qa-pipeline-orchestrator.agent.md) の YAML 構文を確認 |
+| VS Code Chat で Agent が出ない | **Agent** ドロップダウンで選択する。`Chat: Open Customizations` の **Agents** で検出状態・YAML エラーを確認し、必要なら `Developer: Reload Window` 後に新しいチャットを開始 |
+| 調査・レビュー用サブ Agent が一覧に出ない | `user-invocable: false` の Agent はオーケストレーターから呼ぶ設計のため正常 |
+| Agent に指定されたモデルを使えない | モデル選択で利用可能なモデルを選ぶ。利用可能なモデルはアカウント・組織ポリシーによって異なる |
 | CLI で `@QA...` を打っても補完されず起動しない | CLI の `@` はファイル参照。`/agents` で選択か、description のトリガー語を含む自然言語で起動させる |
 | CLI で `copilot: command not found` | `npm bin -g` のパスを `PATH` に追加 |
 | 「ツール実行に許可が必要」 | Agent モードで Allow / Always Allow を選択、CLI なら `--allow-all` または `--allow-all-tools` |
@@ -353,8 +362,11 @@ code (Get-ChildItem ./output/reviews -Filter "*batch-review.md" | Sort-Object La
 
 ### VS Code Copilot Chat
 
+実行先を **Copilot** にし、**Agent** ドロップダウンで
+`qa-pipeline-orchestrator` を選択して送信します。
+
 ```text
-@QA Pipeline Orchestrator Azure Functions のコールドスタートを抑える方法を教えてください
+Azure Functions のコールドスタートを抑える方法を教えてください
 ```
 
 ### Copilot CLI
@@ -376,3 +388,5 @@ copilot
 - [.github/agents/qa-pipeline-orchestrator.agent.md](.github/agents/qa-pipeline-orchestrator.agent.md) — オーケストレーター定義
 - [.github/skills/qa-research-responder/SKILL.md](.github/skills/qa-research-responder/SKILL.md) — 調査スキル
 - [.github/skills/qa-answer-reviewer/SKILL.md](.github/skills/qa-answer-reviewer/SKILL.md) — レビュースキル
+- [VS Code: Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+- [VS Code: Custom agents](https://code.visualstudio.com/docs/agent-customization/custom-agents)

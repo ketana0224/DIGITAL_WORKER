@@ -1,7 +1,7 @@
 ---
 name: digital-worker-orchestrator
 description: '複数の Digital Worker Skill を組み合わせて業務フローを実行するオーケストレーター エージェント'
-tools: ['codebase', 'editFiles', 'runCommands', 'search']
+tools: [agent, read, edit, search, execute, web]
 ---
 
 # Digital Worker Orchestrator

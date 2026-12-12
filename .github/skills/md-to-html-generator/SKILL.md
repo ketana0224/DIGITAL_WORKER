@@ -1,6 +1,6 @@
 ---
 name: md-to-html-generator
-description: 'Markdown ファイルから読者フレンドリーな HTML を生成する Digital Worker。GPT-5.5(または GPT-5.4) で章構成を設計し、Claude Opus 4.7 で HTML を生成します。WHEN: "md を HTML にして", "Markdown から HTML を作って", "html に変換して", "ドキュメントを Web ページにして", "レポートを HTML 化して", "convert markdown to html", "generate html from md", "md ファイルを公開用 HTML に"。DO NOT USE FOR: HTML 以外の形式への変換(PDF・Word 等)、コード補完や単純なフォーマット整形、機密ドキュメントの外部サービス投稿が禁止された案件。'
+description: "Markdown ファイルから読者フレンドリーな HTML を生成する Digital Worker。GPT-6.2 Sol が章構成の設計と HTML 生成を担当します。WHEN: md を HTML にして、Markdown から HTML を作って、html に変換して、ドキュメントを Web ページにして、レポートを HTML 化して、convert markdown to html、generate html from md、md ファイルを公開用 HTML に。DO NOT USE FOR: HTML 以外の形式への変換(PDF・Word 等)、コード補完や単純なフォーマット整形、機密ドキュメントの外部サービス投稿が禁止された案件。"
 argument-hint: '変換対象の Markdown ファイルパス（例: ./report/2026-05-29-summary.md）'
 user-invocable: true
 ---
@@ -20,9 +20,9 @@ user-invocable: true
 ```
 ① 入力 Markdown
       ↓
-② GPT-5.5 / GPT-5.4 が「章構成案」を設計
+② GPT-6.2 Sol が「章構成案」を設計
       ↓
-③ Claude Opus 4.7 が構成に沿って HTML を生成
+③ GPT-6.2 Sol が構成に沿って HTML を生成
       ↓
 ④ 出力ファイルを保存・ユーザーへ通知
 ```
@@ -71,7 +71,7 @@ user-invocable: true
 
 ---
 
-### Step 2. GPT-5.5 / GPT-5.4 で章構成を設計する
+### Step 2. GPT-6.2 Sol で章構成を設計する
 
 `runSubagent` に **`qa-web-gpt`** を指定し、以下のプロンプトで章構成案を生成します。
 
@@ -107,13 +107,16 @@ user-invocable: true
 
 ---
 
-### Step 3. Claude Opus 4.7 で HTML を生成する
+### Step 3. GPT-6.2 Sol で HTML を生成する
 
-`runSubagent` に **`qa-web-claude`** を指定し、以下のプロンプトで HTML を生成します。
+サブエージェント **`qa-web-gpt`** のモデル **`gpt-6.2-sol`** を使用し、
+以下のプロンプトで HTML を生成します。
+指定モデルが利用できない場合は、その旨を報告して代替モデルをユーザーに確認します。
 
 ```
 あなたは優秀な Web フロントエンドエンジニアです。
 以下の章構成 JSON を元に、読みやすいスタイル付き HTML を生成してください。
+外部検索は行わず、渡された JSON の内容だけを使用してください。
 
 ## 要件
 - 文書全体の口調は「です・ます調」を厳守してください
@@ -137,7 +140,7 @@ user-invocable: true
 
 ### Step 4. 出力ファイルの保存
 
-1. Claude が生成した HTML を `create_file` で保存する
+1. GPT が生成した HTML を `create_file` で保存する
    - 出力先: `<リポジトリルート>/output/html/<元ファイル名>.html`
 2. ファイルが正常に保存されたことを確認する
 3. ユーザーに以下を通知する
@@ -200,8 +203,8 @@ user-invocable: true
 
 | フェーズ | モデル | サブエージェント | 役割 |
 |----------|--------|-----------------|------|
-| 章構成設計 | GPT-5.5 / GPT-5.4 | `qa-web-gpt` | 読者ファーストの構成案を JSON で生成します |
-| HTML 生成 | Claude Opus 4.7 | `qa-web-claude` | 構成 JSON からスタイル付き HTML を生成します |
+| 章構成設計 | GPT-6.2 Sol | `qa-web-gpt` | 読者ファーストの構成案を JSON で生成します |
+| HTML 生成 | GPT-6.2 Sol | `qa-web-gpt` | 構成 JSON からスタイル付き HTML を生成します |
 
 ---
 
